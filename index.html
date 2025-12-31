@@ -1,1 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Dog Wheel – Tap & Earn</title>
 
+<!-- Monetag Telegram Mini App SDK -->
+<script src='//libtl.com/sdk.js' data-zone='10399245' data-sdk='show_10399245'></script>
+
+<style>
+:root {
+  --bg: #ffefd5;
+  --primary: #ff9800;
+  --accent: #ff5722;
+  --text: #333;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(180deg, #fff6e5, #ffe0b2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  text-align: center;
+}
+
+.points {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.wheel-container {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto;
+}
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ffcc80 0deg 60deg,
+    #ffb74d 60deg 120deg,
+    #ffe082 120deg 180deg,
+    #ffcc80 180deg 240deg,
+    #ffb74d 240deg 300deg,
+    #ffe082 300deg 360deg
+  );
+  border: 10px solid #fff;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 4s cubic-bezier(.17,.67,.14,.93);
+}
+
+.wheel.spinning {
+  pointer-events: none;
+}
+
+.dog {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.pointer {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 24px solid var(--accent);
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="points">⭐ Points: <span id="points">0</span></div>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel">
+      <div class="dog">
+        <!-- Lightweight cute dog SVG -->
+        <svg width="70" height="70" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="#ffcc80"/>
+          <circle cx="35" cy="45" r="6" fill="#333"/>
+          <circle cx="65" cy="45" r="6" fill="#333"/>
+          <ellipse cx="50" cy="60" rx="8" ry="6" fill="#333"/>
+          <path d="M30 30 Q15 40 20 55" stroke="#333" stroke-width="4" fill="none"/>
+          <path d="M70 30 Q85 40 80 55" stroke="#333" stroke-width="4" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">Tap the wheel to spin & earn 🐾</div>
+</div>
+
+<script>
+const wheel = document.getElementById("wheel");
+const pointsEl = document.getElementById("points");
+
+let points = parseInt(localStorage.getItem("dog_points") || "0", 10);
+pointsEl.textContent = points;
+
+let rotation = 0;
+let spinning = false;
+
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+
+  const reward = Math.floor(Math.random() * 10) + 5; // 5–14 points
+  const extraRotation = 1080 + Math.random() * 360;
+
+  rotation += extraRotation;
+  wheel.classList.add("spinning");
+  wheel.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    points += reward;
+    localStorage.setItem("dog_points", points);
+    pointsEl.textContent = points;
+    wheel.classList.remove("spinning");
+    spinning = false;
+  }, 4000);
+}
+
+function showAdThenSpin() {
+  try {
+    if (typeof show_10399245 === "function") {
+      show_10399245();
+    }
+  } catch (e) {
+    // silently ignore ad errors
+  } finally {
+    // Small delay so ad call registers before spin
+    setTimeout(spinWheel, 300);
+  }
+}
+
+wheel.addEventListener("click", showAdThenSpin);
+
+// Telegram Mini App readiness (safe check)
+if (window.Telegram && Telegram.WebApp) {
+  Telegram.WebApp.ready();
+}
+</script>
+</body>
+</html>
